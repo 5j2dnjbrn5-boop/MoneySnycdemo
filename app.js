@@ -1,4 +1,5 @@
 const KEY_V1 = "moneysync.transactions.v1";
+const XMAS_KEY = "moneysync.xmas.v1";
 const KEY_V2 = "moneysync.os.v2";
 const THEME_KEY = "moneysync.theme.v1";
 
@@ -944,6 +945,41 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // Theme
+    // Christmas Theme (Toggleable)
+  function buildSnowflakes() {
+    const box = $("xmasSnow");
+    if (!box || box.children.length) return;
+    const symbols = ["❄", "❅", "✻", "•"];
+    for (let i = 0; i < 22; i++) {
+      const s = document.createElement("span");
+      s.className = "snowflake";
+      s.textContent = symbols[i % symbols.length];
+      s.style.left = Math.random() * 100 + "vw";
+      s.style.fontSize = (10 + Math.random() * 12) + "px";
+      s.style.opacity = (0.35 + Math.random() * 0.5).toFixed(2);
+      s.style.animationDuration = (8 + Math.random() * 10) + "s";
+      s.style.animationDelay = (-Math.random() * 12) + "s";
+      box.appendChild(s);
+    }
+  }
+
+  function applyXmas(on) {
+    document.body.classList.toggle("xmas", on);
+    const btn = $("xmasBtn");
+    if (btn) btn.classList.toggle("active", on);
+    if (on) buildSnowflakes();
+  }
+
+  const savedXmas = localStorage.getItem(XMAS_KEY);
+  // ค่าเริ่มต้นเปิดให้เลยสำหรับช่วงคริสต์มาส (ปิด/เปิดเองได้ตลอด)
+  applyXmas(savedXmas === null ? true : savedXmas === "on");
+
+  $("xmasBtn")?.addEventListener("click", () => {
+    const on = !document.body.classList.contains("xmas");
+    applyXmas(on);
+    localStorage.setItem(XMAS_KEY, on ? "on" : "off");
+    showToast(on ? "เปิดธีมคริสต์มาสแล้ว 🎄" : "ปิดธีมคริสต์มาสแล้ว");
+  });
   const savedTheme = localStorage.getItem(THEME_KEY);
   const prefersDark = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches;
   if (savedTheme === "dark" || (!savedTheme && prefersDark)) document.body.classList.add("dark");
